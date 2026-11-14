@@ -47,6 +47,7 @@ python scripts/build_dataset.py
 
 - Période : 26 septembre 2026 - début octobre 2026
 - Livrable : **V0 · Blood Smear Quality Analyzer**
+- Demo : https://paluscope.streamlit.app
 - Hors périmètre : CNN, Transfer Learning, ML supervisé, application finale
 
 ### Ce que contient la V0
