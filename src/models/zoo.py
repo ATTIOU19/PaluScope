@@ -35,5 +35,4 @@ def default_models(seed: int = 42, class_weight: str | None = "balanced") -> dic
             n_estimators=200, max_depth=12, min_samples_leaf=5, class_weight=cw,
             n_jobs=-1, random_state=seed)),
         "gboost": make_pipeline(StandardScaler(), HistGradientBoostingClassifier(
-            max_depth=4, learning_rate=0.1, max_iter=200, random_state=seed)),
-    }
+            max_depth=4, learning_rate=0.1, max_iter=200, class_weight=cw, random_state=seed)),    }
