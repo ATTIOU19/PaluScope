@@ -1,0 +1,5 @@
+kind,geo_area,geo_circularity,col_gray_std,col_gray_diff
+FN,28.0,1.0,4.054,-25.541
+FP,58.0,1.0,6.868,-31.923
+TN,27.0,1.0,3.037,-22.206
+TP,66.0,1.0,10.541,-37.223
