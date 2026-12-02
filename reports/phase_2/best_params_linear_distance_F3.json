@@ -1,0 +1,14 @@
+{
+  "logreg": {
+    "C": 10,
+    "penalty": "l1"
+  },
+  "knn": {
+    "n_neighbors": 31,
+    "weights": "distance"
+  },
+  "svm": {
+    "C": 4,
+    "kernel": "rbf"
+  }
+}
