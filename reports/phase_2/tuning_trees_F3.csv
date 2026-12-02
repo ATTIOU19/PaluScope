@@ -1,0 +1,4 @@
+model,feature_set,cv_pr_auc,val_pr_auc,val_roc_auc,best_params
+tree,F3,0.809973846589776,0.8490660704120616,0.897569300550764,"{""max_depth"": 12, ""min_samples_leaf"": 50}"
+rf,F3,0.87267020135211,0.899583079897559,0.9271744942120206,"{""max_depth"": null, ""min_samples_leaf"": 3}"
+gboost,F3,0.879958840034519,0.8989366360056948,0.9303500415226376,"{""learning_rate"": 0.05, ""max_depth"": 6, ""max_iter"": 200}"

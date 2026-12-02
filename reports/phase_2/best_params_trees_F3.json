@@ -1,0 +1,15 @@
+{
+  "tree": {
+    "max_depth": 12,
+    "min_samples_leaf": 50
+  },
+  "rf": {
+    "max_depth": null,
+    "min_samples_leaf": 3
+  },
+  "gboost": {
+    "learning_rate": 0.05,
+    "max_depth": 6,
+    "max_iter": 200
+  }
+}
