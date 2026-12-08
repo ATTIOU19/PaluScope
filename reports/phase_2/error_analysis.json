@@ -1,0 +1,16 @@
+{
+  "split": "val",
+  "threshold": 0.21476064128586606,
+  "confusion": {
+    "TN": 1312,
+    "TP": 1263,
+    "FP": 540,
+    "FN": 66
+  },
+  "box_losses": {
+    "boites_annotees": 1162,
+    "perdues_par_le_detecteur": 7,
+    "perdues_par_le_classificateur": 43,
+    "retrouvees": 1112
+  }
+}
