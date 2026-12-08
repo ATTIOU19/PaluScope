@@ -6,3 +6,4 @@ matplotlib
 jupyter
 pytest
 streamlit>=1.66
+scikit-learn
