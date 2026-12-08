@@ -20,7 +20,21 @@ from src.evaluation.baselines import SingleFeatureRule, make_dummy
 from src.evaluation.cv import SEED, fit_model, grouped_cv, positive_score, summarize_folds
 from src.evaluation.dataset import feature_columns, load_table
 from src.evaluation.metrics import choose_threshold, evaluate, object_level
+from src.models import linear_distance, trees
 from src.models.zoo import default_models
+
+FAMILY = {"logreg": ("linear_distance", linear_distance), "knn": ("linear_distance", linear_distance),
+          "svm": ("linear_distance", linear_distance), "tree": ("trees", trees),
+          "rf": ("trees", trees), "gboost": ("trees", trees)}
+
+
+def tuned_model(name, params_dir):
+    fam, mod = FAMILY[name]
+    est, _ = mod.get_models(SEED)[name]
+    params = json.loads((Path(params_dir) / f"best_params_{fam}_F3.json").read_text())[name]
+    step = est.steps[-1][0]
+    est.set_params(**{f"{step}__{k}": v for k, v in params.items()})
+    return est
 
 ALL_MODELS = "logreg,knn,svm,tree,rf,gboost"
 UNDERSAMPLE_RATIO = 3.0
@@ -39,6 +53,8 @@ def parse(argv):
     p.add_argument("--target-recall", type=float, default=0.95)
     p.add_argument("--final-test", action="store_true")
     p.add_argument("--final-model", default=None)
+    p.add_argument("--tuned", action="store_true", help="paramètres de best_params_*_F3.json")
+    p.add_argument("--params-dir", default="reports/phase_2")
     return p.parse_args(argv)
 
 
@@ -51,8 +67,14 @@ def partition_images(df: pd.DataFrame, reg: pd.DataFrame, part: str) -> pd.DataF
         sp = sp.fillna(reg["group_id"].map(grp))
     return reg[sp == part]
 
+def obj_frame(d: pd.DataFrame) -> pd.DataFrame:
+    """Pour object_level : match_box_id vide quand le candidat n'est pas positif (code « aucune boîte » exclu)."""
+    x = d[["image_id", "match_box_id"]].copy()
+    x.loc[d["label"].to_numpy() == 0, "match_box_id"] = np.nan
+    return x
 
-def build_estimators(cols, models, class_weight):
+
+def build_estimators(cols, models, class_weight, tuned=False, params_dir="reports/phase_2"):
     est = {"dummy": make_dummy()}
     if "geo_circularity" in cols:
         est["rule:geo_circularity"] = SingleFeatureRule(cols.index("geo_circularity"))
@@ -60,7 +82,7 @@ def build_estimators(cols, models, class_weight):
     for m in models:
         if m not in zoo:
             sys.exit(f"Modèle inconnu : {m!r} (attendu : {sorted(zoo)})")
-        est[m] = zoo[m]
+        est[m] = tuned_model(m, params_dir) if tuned else zoo[m]
     return est
 
 
@@ -89,7 +111,7 @@ def main(argv=None) -> int:
     models = [m for m in a.models.split(",") if m]
     if a.final_test:
         models = [a.final_model]
-    est = build_estimators(cols, models, cw)
+    est = build_estimators(cols, models, cw, a.tuned, a.params_dir)
     if a.final_test and a.final_model not in est:
         sys.exit(f"Modèle final inconnu : {a.final_model!r}")
     imgs_va = partition_images(df, reg, "val")
@@ -106,7 +128,7 @@ def main(argv=None) -> int:
         s = positive_score(model, X["va"])
         thr = choose_threshold(y["va"], s, a.target_recall)
         m = evaluate(y["va"], s, thr["thr"])
-        obj = object_level(va, s, thr["thr"], imgs_va)
+        obj = object_level(obj_frame(va), s, thr["thr"], imgs_va)
         row.update({f"val_{k}": m[k] for k in
                     ("roc_auc", "pr_auc", "precision", "recall", "specificity", "f1", "prevalence")})
         row.update({"thr_val": thr["thr"], "val_object_recall": obj["object_recall"],
@@ -117,14 +139,15 @@ def main(argv=None) -> int:
 
     out.mkdir(parents=True, exist_ok=True)
     if not a.final_test:
-        pd.DataFrame(rows).to_csv(out / f"comparison_{a.feature_set}_{a.imbalance}.csv", index=False)
+        suffix = "_tuned" if a.tuned else ""
+        pd.DataFrame(rows).to_csv(out / f"comparison_{a.feature_set}_{a.imbalance}{suffix}.csv", index=False)
         return 0
 
     # --- Évaluation finale : le test est lu ici, une seule fois ---
     model, thr, mval = fitted[a.final_model]
     s_te = positive_score(model, X["te"])
     mte = evaluate(y["te"], s_te, thr["thr"])
-    obj = object_level(te, s_te, thr["thr"], partition_images(df, reg, "test"))
+    obj = object_level(obj_frame(te), s_te, thr["thr"], partition_images(df, reg, "test"))
     (out / "test_result.json").write_text(json.dumps(
         {"model": a.final_model, "feature_set": a.feature_set, "threshold": thr["thr"],
          "test": mte, "test_object": obj}, indent=2))
@@ -133,7 +156,7 @@ def main(argv=None) -> int:
     (mdir / "classical_v1.json").write_text(json.dumps(
         {"model_version": "classical_v1", "model": a.final_model, "split_version": "split_v1",
          "feature_set": a.feature_set, "use_qual": a.use_qual, "features": cols,
-         "imbalance": a.imbalance, "seed": SEED, "sklearn_version": sklearn.__version__,
+         "imbalance": a.imbalance, "tuned": a.tuned, "seed": SEED, "sklearn_version": sklearn.__version__,
          "threshold": thr["thr"], "target_recall": a.target_recall,
          "val": mval, "test": mte}, indent=2))
     return 0
