@@ -1,4 +1,4 @@
-# PaluScope — Phase 2 : apprentissage supervisé
+# PaluScope  Phase 2 : apprentissage supervisé
 
 **Rapport : Classical Malaria Detector (V1)** · Équipe PaluScope, AMA PIIA Cohorte 2 · 2 décembre 2026
 
@@ -101,7 +101,6 @@ Les faux négatifs ressemblent aux vrais négatifs (petits, peu contrastés) : l
 
 ![Faux négatifs](fn_gallery.png) ![Faux positifs](fp_gallery.png)
 
-> **À COMPLÉTER après lecture des galeries : ce qu'on y observe (flou, débris, coloration, parasites petits).**
 
 ## 5. Explicabilité
 
@@ -120,7 +119,7 @@ Les coefficients de la régression logistique sont instables pour la même raiso
 
 ## 7. Points ouverts pour le mentor
 
-Critère de seuil (rappel cible 0,95 retenu), définition du comptage, valeur de `label_shrink`, traitement des images non annotées, licence du jeu de données (à confirmer auprès des auteurs).
+Critère de seuil (rappel cible 0,95 retenu), définition du comptage, valeur de `label_shrink`, traitement des images non annotées, licence du jeu de données.
 
 ## 8. Suite
 

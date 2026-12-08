@@ -39,7 +39,7 @@
     "max": 92.0
   },
   "n_nan_features": 0,
-  "norm_mode": "none",
+  "norm_mode": "gray_world",
   "columns_identification": [
     "image_id",
     "candidate_id",
