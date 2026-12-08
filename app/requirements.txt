@@ -2,3 +2,6 @@ streamlit>=1.66
 numpy
 pandas
 opencv-python-headless
+scikit-learn>=1.9.1
+scikit-image
+joblib
